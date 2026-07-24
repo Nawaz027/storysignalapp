@@ -46,3 +46,29 @@ application:
 
 openai:
   api-key: ${OPENAI_API_KEY:}
+  model:
+    analysis: ${OPENAI_MODEL_ANALYSIS:gpt-4.1-mini}
+    generation: ${OPENAI_MODEL_GENERATION:gpt-4.1-mini}
+
+connectors:
+  rss:
+    max-age-days: ${RSS_MAX_AGE_DAYS:7}
+    feeds:
+      - name: 9to5Google
+        url: https://9to5google.com/feed/
+      - name: TechCrunch
+        url: https://techcrunch.com/feed/
+      - name: The Verge
+        url: https://www.theverge.com/rss/index.xml
+      - name: Android Authority
+        url: https://www.androidauthority.com/feed/
+      - name: GSMArena
+        url: https://www.gsmarena.com/rss-news-reviews.php3
+      - name: Apple Newsroom
+        url: https://www.apple.com/newsroom/rss-feed.rss
+      - name: Google Blog
+        url: https://blog.google/rss/
+      - name: OpenAI Blog
+        url: https://openai.com/news/rss.xml
+      - name: Engadget
+        url: https://www.engadget.com/rss.xml
