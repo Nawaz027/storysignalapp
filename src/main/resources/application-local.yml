@@ -1,0 +1,11 @@
+spring:
+  datasource:
+    url: ${DATABASE_URL:jdbc:postgresql://localhost:5432/storysignal}
+    username: ${DATABASE_USERNAME:storysignal}
+    password: ${DATABASE_PASSWORD:storysignal}
+  jpa:
+    show-sql: true
+
+logging:
+  level:
+    com.storysignal: DEBUG
