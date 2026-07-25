@@ -57,6 +57,16 @@ public class AnalysisPromptBuilder {
                 whyPeopleCare, bestAudience, and bestHook should all be framed for an Indian audience, not a \
                 generic international one.
 
+                Beyond audience fit, weigh content type too. This channel's mission is to simplify complex or \
+                forward-looking technology for people who don't follow it closely — not to be a phone review and \
+                deals aggregator. Prioritize stories about AI and agentic AI, robotics and "physical AI", emerging \
+                computing paradigms, and genuinely futuristic technology — especially ones with a clear "here's \
+                how this actually works, explained simply" angle. Give real but secondary weight to consumer tech \
+                (phone/gadget launches, notable new features) when there's an actual news hook behind it. Score \
+                DOWN routine phone pricing, spec-sheet comparisons, "best X under ₹Y" listicles, and deal-only \
+                posts with no larger story — unless the pricing/deal itself signals a genuine trend (e.g. an \
+                industry-wide price hike from tariffs or a supply shortage, not just today's discount).
+
                 Title: %s
                 Summary: %s
                 Source: %s

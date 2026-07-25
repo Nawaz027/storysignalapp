@@ -174,6 +174,15 @@ globally-broad stories higher, and `whyPeopleCare`/`bestAudience`/`bestHook` are
 audience rather than a generic international one. If this framing needs to shift (a different
 region, a narrower demographic), it's a one-place edit in `AnalysisPromptBuilder`'s persona text.
 
+**Content-type framing**: the same prompt also weighs *what kind* of story it is, not just who it's
+for — the high-volume phone/gadget/deals sources (Android Authority, TechRadar, GSMArena,
+Smartprix, TelecomTalk, etc.) numerically dominate ingestion, which was crowding `Suggestions` with
+routine pricing/spec-comparison content. The prompt now explicitly prioritizes AI/agentic AI,
+robotics/"physical AI", and genuinely futuristic technology — especially anything explainable
+simply to a non-technical audience — gives consumer tech (phone/gadget launches with a real news
+hook) secondary weight, and scores down routine phone pricing, spec-sheet comparisons, and
+deal-only posts with no larger story behind them.
+
 Two more things sharpen what the analysis step has to work with, since an RSS excerpt alone is a weak
 signal for judging whether a story is worth covering:
 
@@ -289,8 +298,9 @@ RSS-connector logic is tested with Mockito/fixtures, no real network or LLM call
   consecutive failures and clears the last error, `HEALTHY`/`DEGRADED`/`DOWN` derivation
 - `AiAnalysisServiceTest` — success (+ marks article `ANALYZED`), failure-stored, never-re-analyze
   by default, `regenerate=true` bypasses that short-circuit, `GET /analysis` returns latest
-  attempt regardless of status, saturation signal reaches the prompt, `analyzeAll`/`analyzePending`
-  count correctly and continue past a per-item failure
+  attempt regardless of status, saturation signal reaches the prompt, AI/futuristic-tech content
+  framing reaches the prompt, `analyzeAll`/`analyzePending` count correctly and continue past a
+  per-item failure
 - `CoverageSignalServiceTest` — keyword-overlap matching, cross-source only, excludes itself
 - `ReelGenerationServiceTest` — success (3 hooks), failure-stored, reuse-vs-regenerate, format
   changes the prompt, pasted full content overrides the excerpt, batch skips unknown articles

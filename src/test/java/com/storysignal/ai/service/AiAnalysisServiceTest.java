@@ -85,6 +85,25 @@ class AiAnalysisServiceTest {
     }
 
     @Test
+    void promptPrioritizesAiAndFuturisticTechOverRoutinePhoneContent() {
+        when(analysisRepository.findFirstByArticleIdAndStatusOrderByCreatedAtDesc(articleId, AIAnalysis.STATUS_SUCCESS))
+                .thenReturn(Optional.empty());
+        when(aiClient.complete(anyString(), anyString())).thenReturn("""
+                {"shouldCover":true,"opportunityScore":80,"whyPeopleCare":"because",\
+                "bestAudience":["tech enthusiasts"],"emotion":"excitement","urgency":"high",\
+                "shelfLife":"1 day","bestHook":"You won't believe this"}
+                """);
+
+        service.analyze(articleId);
+
+        ArgumentCaptor<String> promptCaptor = ArgumentCaptor.forClass(String.class);
+        verify(aiClient).complete(anyString(), promptCaptor.capture());
+        assertThat(promptCaptor.getValue())
+                .contains("AI and agentic AI", "robotics", "futuristic technology")
+                .contains("Score", "DOWN", "routine phone pricing", "spec-sheet comparisons");
+    }
+
+    @Test
     void storesFailureWhenAnthropicThrowsAndLeavesArticlePending() {
         when(analysisRepository.findFirstByArticleIdAndStatusOrderByCreatedAtDesc(articleId, AIAnalysis.STATUS_SUCCESS))
                 .thenReturn(Optional.empty());
