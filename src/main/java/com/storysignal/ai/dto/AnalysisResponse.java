@@ -1,5 +1,6 @@
 package com.storysignal.ai.dto;
 
+import com.fasterxml.jackson.annotation.JsonRawValue;
 import com.storysignal.ai.entity.AIAnalysis;
 import java.time.Instant;
 import java.util.UUID;
@@ -7,13 +8,14 @@ import java.util.UUID;
 public record AnalysisResponse(
         UUID id,
         UUID articleId,
-        Integer consumerScore,
-        Integer viralScore,
-        Boolean shouldMakeVideo,
+        Boolean shouldCover,
+        Integer opportunityScore,
         String whyPeopleCare,
-        String audience,
+        @JsonRawValue String bestAudience,
         String emotion,
-        String hook,
+        String urgency,
+        String shelfLife,
+        String bestHook,
         String status,
         String errorMessage,
         Instant createdAt) {
@@ -22,13 +24,14 @@ public record AnalysisResponse(
         return new AnalysisResponse(
                 analysis.getId(),
                 analysis.getArticle().getId(),
-                analysis.getConsumerScore(),
-                analysis.getViralScore(),
-                analysis.getShouldMakeVideo(),
+                analysis.getShouldCover(),
+                analysis.getOpportunityScore(),
                 analysis.getWhyPeopleCare(),
-                analysis.getAudience(),
+                analysis.getBestAudience() != null ? analysis.getBestAudience() : "[]",
                 analysis.getEmotion(),
-                analysis.getHook(),
+                analysis.getUrgency(),
+                analysis.getShelfLife(),
+                analysis.getBestHook(),
                 analysis.getStatus(),
                 analysis.getErrorMessage(),
                 analysis.getCreatedAt());

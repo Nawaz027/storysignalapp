@@ -9,10 +9,9 @@ public record DashboardItem(
         String url,
         String imageUrl,
         Instant publishedAt,
-        Integer consumerScore,
-        Integer viralScore,
-        Boolean shouldMakeVideo,
-        String hook) {
+        Boolean shouldCover,
+        Integer opportunityScore,
+        String bestHook) {
 
     public static DashboardItem from(DashboardArticleProjection projection) {
         return new DashboardItem(
@@ -21,9 +20,8 @@ public record DashboardItem(
                 projection.getUrl(),
                 projection.getImageUrl(),
                 projection.getPublishedAt(),
-                projection.getConsumerScore(),
-                projection.getViralScore(),
-                projection.getShouldMakeVideo(),
-                projection.getHook());
+                projection.getShouldCover(),
+                projection.getOpportunityScore(),
+                projection.getBestHook());
     }
 }

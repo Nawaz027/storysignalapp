@@ -5,6 +5,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import java.util.List;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
@@ -18,10 +19,11 @@ public class DashboardController {
         this.dashboardService = dashboardService;
     }
 
-    @Operation(summary = "Ranked dashboard",
-            description = "Top analyzed articles ranked by shouldMakeVideo, viralScore, consumerScore, publishedAt.")
+    @Operation(summary = "Today's reel suggestions",
+            description = "A handful of covered articles ranked by shouldCover, opportunityScore, publishedAt "
+                    + "— the shortlist to pick from, not the full history. Defaults to 5.")
     @GetMapping
-    public List<DashboardItem> dashboard() {
-        return dashboardService.topArticles();
+    public List<DashboardItem> dashboard(@RequestParam(defaultValue = "5") int limit) {
+        return dashboardService.topArticles(limit);
     }
 }

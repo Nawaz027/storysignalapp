@@ -13,6 +13,10 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+/**
+ * Editorial evaluation of an article: is it worth covering, and why. Deliberately does not
+ * contain script/caption/thumbnail content — that's {@code generation.entity.ReelPackage}'s job.
+ */
 @Entity
 @Table(name = "ai_analysis")
 @Getter
@@ -27,26 +31,29 @@ public class AIAnalysis extends BaseEntity {
     @JoinColumn(name = "article_id", nullable = false)
     private Article article;
 
-    @Column(name = "consumer_score")
-    private Integer consumerScore;
+    @Column(name = "should_cover")
+    private Boolean shouldCover;
 
-    @Column(name = "viral_score")
-    private Integer viralScore;
-
-    @Column(name = "should_make_video")
-    private Boolean shouldMakeVideo;
+    @Column(name = "opportunity_score")
+    private Integer opportunityScore;
 
     @Column(name = "why_people_care", columnDefinition = "text")
     private String whyPeopleCare;
 
-    @Column
-    private String audience;
+    @Column(name = "best_audience", columnDefinition = "text")
+    private String bestAudience;
 
     @Column
     private String emotion;
 
-    @Column(columnDefinition = "text")
-    private String hook;
+    @Column
+    private String urgency;
+
+    @Column(name = "shelf_life")
+    private String shelfLife;
+
+    @Column(name = "best_hook", columnDefinition = "text")
+    private String bestHook;
 
     @Column(nullable = false)
     private String status;
@@ -54,29 +61,31 @@ public class AIAnalysis extends BaseEntity {
     @Column(name = "error_message", columnDefinition = "text")
     private String errorMessage;
 
-    private AIAnalysis(Article article, Integer consumerScore, Integer viralScore, Boolean shouldMakeVideo,
-                        String whyPeopleCare, String audience, String emotion, String hook,
+    private AIAnalysis(Article article, Boolean shouldCover, Integer opportunityScore, String whyPeopleCare,
+                        String bestAudience, String emotion, String urgency, String shelfLife, String bestHook,
                         String status, String errorMessage) {
         this.article = article;
-        this.consumerScore = consumerScore;
-        this.viralScore = viralScore;
-        this.shouldMakeVideo = shouldMakeVideo;
+        this.shouldCover = shouldCover;
+        this.opportunityScore = opportunityScore;
         this.whyPeopleCare = whyPeopleCare;
-        this.audience = audience;
+        this.bestAudience = bestAudience;
         this.emotion = emotion;
-        this.hook = hook;
+        this.urgency = urgency;
+        this.shelfLife = shelfLife;
+        this.bestHook = bestHook;
         this.status = status;
         this.errorMessage = errorMessage;
     }
 
-    public static AIAnalysis success(Article article, Integer consumerScore, Integer viralScore,
-                                      Boolean shouldMakeVideo, String whyPeopleCare, String audience,
-                                      String emotion, String hook) {
-        return new AIAnalysis(article, consumerScore, viralScore, shouldMakeVideo, whyPeopleCare,
-                audience, emotion, hook, STATUS_SUCCESS, null);
+    public static AIAnalysis success(Article article, Boolean shouldCover, Integer opportunityScore,
+                                      String whyPeopleCare, String bestAudience, String emotion,
+                                      String urgency, String shelfLife, String bestHook) {
+        return new AIAnalysis(article, shouldCover, opportunityScore, whyPeopleCare, bestAudience,
+                emotion, urgency, shelfLife, bestHook, STATUS_SUCCESS, null);
     }
 
     public static AIAnalysis failed(Article article, String errorMessage) {
-        return new AIAnalysis(article, null, null, null, null, null, null, null, STATUS_FAILED, errorMessage);
+        return new AIAnalysis(article, null, null, null, null, null, null, null, null,
+                STATUS_FAILED, errorMessage);
     }
 }

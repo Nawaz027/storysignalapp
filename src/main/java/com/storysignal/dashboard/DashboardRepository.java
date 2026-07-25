@@ -14,20 +14,18 @@ public interface DashboardRepository extends Repository<AIAnalysis, UUID> {
 
     @Query(value = """
             SELECT art.id AS articleId, art.title AS title, art.url AS url, art.image_url AS imageUrl,
-                   art.published_at AS publishedAt, latest.consumer_score AS consumerScore,
-                   latest.viral_score AS viralScore, latest.should_make_video AS shouldMakeVideo,
-                   latest.hook AS hook
+                   art.published_at AS publishedAt, latest.should_cover AS shouldCover,
+                   latest.opportunity_score AS opportunityScore, latest.best_hook AS bestHook
             FROM articles art
             JOIN (
-                SELECT DISTINCT ON (article_id) article_id, consumer_score, viral_score,
-                       should_make_video, hook, created_at
+                SELECT DISTINCT ON (article_id) article_id, should_cover, opportunity_score,
+                       best_hook, created_at
                 FROM ai_analysis
                 WHERE status = 'SUCCESS'
                 ORDER BY article_id, created_at DESC
             ) latest ON latest.article_id = art.id
-            ORDER BY latest.should_make_video DESC NULLS LAST,
-                     latest.viral_score DESC NULLS LAST,
-                     latest.consumer_score DESC NULLS LAST,
+            ORDER BY latest.should_cover DESC NULLS LAST,
+                     latest.opportunity_score DESC NULLS LAST,
                      art.published_at DESC NULLS LAST
             """, nativeQuery = true)
     List<DashboardArticleProjection> findRanked();

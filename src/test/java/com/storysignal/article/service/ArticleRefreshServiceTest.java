@@ -1,13 +1,19 @@
 package com.storysignal.article.service;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyBoolean;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
+import com.storysignal.ai.service.AiAnalysisService;
 import com.storysignal.article.dto.ArticleDTO;
 import com.storysignal.article.dto.RefreshResponse;
 import com.storysignal.article.entity.Article;
 import com.storysignal.article.repository.ArticleRepository;
+import com.storysignal.connector.rss.ConnectorHealthService;
 import com.storysignal.connector.rss.RssConnectorProperties;
 import com.storysignal.connector.rss.SourceConnector;
 import java.time.Instant;
@@ -18,7 +24,7 @@ import org.junit.jupiter.api.Test;
 
 class ArticleRefreshServiceTest {
 
-    private static final RssConnectorProperties PROPERTIES = new RssConnectorProperties(List.of(), 7);
+    private static final RssConnectorProperties PROPERTIES = new RssConnectorProperties(List.of(), 72);
 
     @Test
     void continuesWhenOneConnectorFailsAndDedupesByUrl() {
@@ -36,13 +42,21 @@ class ArticleRefreshServiceTest {
         when(articleRepository.findByUrl("https://example.com/new")).thenReturn(Optional.empty());
         when(articleRepository.findByUrl("https://example.com/existing")).thenReturn(Optional.of(mock(Article.class)));
 
-        ArticleRefreshService service = new ArticleRefreshService(List.of(working, broken), articleRepository, PROPERTIES);
+        AiAnalysisService aiAnalysisService = mock(AiAnalysisService.class);
+        when(aiAnalysisService.analyzeAll(any(), anyBoolean()))
+                .thenReturn(new AiAnalysisService.BulkAnalysisResult(1, 0));
+        ConnectorHealthService connectorHealthService = mock(ConnectorHealthService.class);
 
-        RefreshResponse response = service.refresh();
+        ArticleRefreshService service = new ArticleRefreshService(List.of(working, broken), articleRepository,
+                PROPERTIES, aiAnalysisService, connectorHealthService);
+
+        RefreshResponse response = service.refresh(true);
 
         assertThat(response.totalFetched()).isEqualTo(2);
         assertThat(response.newArticles()).isEqualTo(1);
         assertThat(response.duplicatesSkipped()).isEqualTo(1);
+        verify(connectorHealthService).recordSuccess("Working", 2);
+        verify(connectorHealthService).recordFailure("Broken", "feed down");
     }
 
     @Test
@@ -53,9 +67,14 @@ class ArticleRefreshServiceTest {
                 new ArticleDTO("No URL", "content", "summary", "NoUrl", null, null, Instant.now())));
 
         ArticleRepository articleRepository = mock(ArticleRepository.class);
-        ArticleRefreshService service = new ArticleRefreshService(List.of(connector), articleRepository, PROPERTIES);
+        AiAnalysisService aiAnalysisService = mock(AiAnalysisService.class);
+        when(aiAnalysisService.analyzeAll(any(), anyBoolean()))
+                .thenReturn(new AiAnalysisService.BulkAnalysisResult(0, 0));
+        ConnectorHealthService connectorHealthService = mock(ConnectorHealthService.class);
+        ArticleRefreshService service = new ArticleRefreshService(List.of(connector), articleRepository,
+                PROPERTIES, aiAnalysisService, connectorHealthService);
 
-        RefreshResponse response = service.refresh();
+        RefreshResponse response = service.refresh(true);
 
         assertThat(response.newArticles()).isZero();
     }
@@ -75,12 +94,68 @@ class ArticleRefreshServiceTest {
         ArticleRepository articleRepository = mock(ArticleRepository.class);
         when(articleRepository.findByUrl(org.mockito.ArgumentMatchers.anyString())).thenReturn(Optional.empty());
 
-        ArticleRefreshService service = new ArticleRefreshService(List.of(connector), articleRepository, PROPERTIES);
+        AiAnalysisService aiAnalysisService = mock(AiAnalysisService.class);
+        when(aiAnalysisService.analyzeAll(any(), anyBoolean()))
+                .thenReturn(new AiAnalysisService.BulkAnalysisResult(2, 0));
+        ConnectorHealthService connectorHealthService = mock(ConnectorHealthService.class);
 
-        RefreshResponse response = service.refresh();
+        ArticleRefreshService service = new ArticleRefreshService(List.of(connector), articleRepository,
+                PROPERTIES, aiAnalysisService, connectorHealthService);
+
+        RefreshResponse response = service.refresh(true);
 
         // "Fresh" and "Undated" (no date = benefit of the doubt) are kept; "Stale" is filtered out.
         assertThat(response.totalFetched()).isEqualTo(2);
         assertThat(response.newArticles()).isEqualTo(2);
+    }
+
+    @Test
+    void delegatesToAnalyzeAllAndSurfacesItsCounts() {
+        SourceConnector connector = mock(SourceConnector.class);
+        when(connector.getName()).thenReturn("Working");
+        when(connector.fetchLatest()).thenReturn(List.of(
+                new ArticleDTO("Cover me", "content", "summary", "Working", "https://example.com/a", null, Instant.now()),
+                new ArticleDTO("Skip me", "content", "summary", "Working", "https://example.com/b", null, Instant.now())));
+
+        ArticleRepository articleRepository = mock(ArticleRepository.class);
+        when(articleRepository.findByUrl(org.mockito.ArgumentMatchers.anyString())).thenReturn(Optional.empty());
+
+        AiAnalysisService aiAnalysisService = mock(AiAnalysisService.class);
+        when(aiAnalysisService.analyzeAll(any(), anyBoolean()))
+                .thenReturn(new AiAnalysisService.BulkAnalysisResult(2, 1));
+        ConnectorHealthService connectorHealthService = mock(ConnectorHealthService.class);
+
+        ArticleRefreshService service = new ArticleRefreshService(List.of(connector), articleRepository,
+                PROPERTIES, aiAnalysisService, connectorHealthService);
+
+        RefreshResponse response = service.refresh(true);
+
+        verify(aiAnalysisService).analyzeAll(any(), org.mockito.ArgumentMatchers.eq(false));
+        assertThat(response.analyzed()).isEqualTo(2);
+        assertThat(response.shouldCoverCount()).isEqualTo(1);
+    }
+
+    @Test
+    void analyzeFalseSkipsAnalysisEntirely() {
+        SourceConnector connector = mock(SourceConnector.class);
+        when(connector.getName()).thenReturn("Working");
+        when(connector.fetchLatest()).thenReturn(List.of(
+                new ArticleDTO("New", "content", "summary", "Working", "https://example.com/a", null, Instant.now())));
+
+        ArticleRepository articleRepository = mock(ArticleRepository.class);
+        when(articleRepository.findByUrl(org.mockito.ArgumentMatchers.anyString())).thenReturn(Optional.empty());
+
+        AiAnalysisService aiAnalysisService = mock(AiAnalysisService.class);
+        ConnectorHealthService connectorHealthService = mock(ConnectorHealthService.class);
+
+        ArticleRefreshService service = new ArticleRefreshService(List.of(connector), articleRepository,
+                PROPERTIES, aiAnalysisService, connectorHealthService);
+
+        RefreshResponse response = service.refresh(false);
+
+        assertThat(response.newArticles()).isEqualTo(1);
+        assertThat(response.analyzed()).isZero();
+        assertThat(response.shouldCoverCount()).isZero();
+        verifyNoInteractions(aiAnalysisService);
     }
 }

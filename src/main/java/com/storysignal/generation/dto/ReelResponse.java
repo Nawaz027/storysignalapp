@@ -8,7 +8,8 @@ import java.util.UUID;
 public record ReelResponse(
         UUID id,
         UUID articleId,
-        String hook,
+        String format,
+        @JsonRawValue String hooks,
         String script,
         String caption,
         String thumbnail,
@@ -16,13 +17,17 @@ public record ReelResponse(
         @JsonRawValue String broll,
         String status,
         String errorMessage,
+        /** Suggested disclosure line (see {@code reel.disclosure.*} config) — not a substitute for
+         *  Instagram's own "AI-generated content" upload toggle, just a same-response reminder. */
+        String disclosureNote,
         Instant createdAt) {
 
-    public static ReelResponse from(ReelPackage reelPackage) {
+    public static ReelResponse from(ReelPackage reelPackage, String disclosureNote) {
         return new ReelResponse(
                 reelPackage.getId(),
                 reelPackage.getArticle().getId(),
-                reelPackage.getHook(),
+                reelPackage.getFormat(),
+                reelPackage.getHooksJson() != null ? reelPackage.getHooksJson() : "[]",
                 reelPackage.getScript(),
                 reelPackage.getCaption(),
                 reelPackage.getThumbnail(),
@@ -30,6 +35,7 @@ public record ReelResponse(
                 reelPackage.getBrollJson() != null ? reelPackage.getBrollJson() : "[]",
                 reelPackage.getStatus(),
                 reelPackage.getErrorMessage(),
+                disclosureNote,
                 reelPackage.getCreatedAt());
     }
 }

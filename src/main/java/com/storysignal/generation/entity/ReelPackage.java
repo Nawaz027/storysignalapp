@@ -27,8 +27,8 @@ public class ReelPackage extends BaseEntity {
     @JoinColumn(name = "article_id", nullable = false)
     private Article article;
 
-    @Column(columnDefinition = "text")
-    private String hook;
+    @Column(name = "hooks_json", columnDefinition = "text")
+    private String hooksJson;
 
     @Column(columnDefinition = "text")
     private String script;
@@ -46,31 +46,35 @@ public class ReelPackage extends BaseEntity {
     private String brollJson;
 
     @Column(nullable = false)
+    private String format;
+
+    @Column(nullable = false)
     private String status;
 
     @Column(name = "error_message", columnDefinition = "text")
     private String errorMessage;
 
-    private ReelPackage(Article article, String hook, String script, String caption, String thumbnail,
-                         String callToAction, String brollJson, String status, String errorMessage) {
+    private ReelPackage(Article article, String hooksJson, String script, String caption, String thumbnail,
+                         String callToAction, String brollJson, String format, String status, String errorMessage) {
         this.article = article;
-        this.hook = hook;
+        this.hooksJson = hooksJson;
         this.script = script;
         this.caption = caption;
         this.thumbnail = thumbnail;
         this.callToAction = callToAction;
         this.brollJson = brollJson;
+        this.format = format;
         this.status = status;
         this.errorMessage = errorMessage;
     }
 
-    public static ReelPackage success(Article article, String hook, String script, String caption,
-                                       String thumbnail, String callToAction, String brollJson) {
-        return new ReelPackage(article, hook, script, caption, thumbnail, callToAction, brollJson,
-                STATUS_SUCCESS, null);
+    public static ReelPackage success(Article article, String hooksJson, String script, String caption,
+                                       String thumbnail, String callToAction, String brollJson, String format) {
+        return new ReelPackage(article, hooksJson, script, caption, thumbnail, callToAction, brollJson,
+                format, STATUS_SUCCESS, null);
     }
 
-    public static ReelPackage failed(Article article, String errorMessage) {
-        return new ReelPackage(article, null, null, null, null, null, null, STATUS_FAILED, errorMessage);
+    public static ReelPackage failed(Article article, String format, String errorMessage) {
+        return new ReelPackage(article, null, null, null, null, null, null, format, STATUS_FAILED, errorMessage);
     }
 }

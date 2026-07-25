@@ -12,9 +12,10 @@ public class DashboardService {
         this.dashboardRepository = dashboardRepository;
     }
 
-    public List<DashboardItem> topArticles() {
+    public List<DashboardItem> topArticles(int limit) {
         return dashboardRepository.findRanked().stream()
                 .map(DashboardItem::from)
+                .limit(limit)
                 .toList();
     }
 }

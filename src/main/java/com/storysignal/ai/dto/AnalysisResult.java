@@ -1,14 +1,17 @@
 package com.storysignal.ai.dto;
 
+import java.util.List;
+
 /**
- * Shape of the strict-JSON payload returned by OpenAI for the analysis prompt.
+ * Shape of the strict-JSON payload returned by OpenAI for the editorial-analysis prompt.
  */
 public record AnalysisResult(
-        Integer consumerScore,
-        Integer viralScore,
-        Boolean shouldMakeVideo,
+        Boolean shouldCover,
+        Integer opportunityScore,
         String whyPeopleCare,
-        String audience,
+        List<String> bestAudience,
         String emotion,
-        String hook) {
+        String urgency,
+        String shelfLife,
+        String bestHook) {
 }

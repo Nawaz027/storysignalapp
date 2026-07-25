@@ -6,7 +6,7 @@ import java.util.List;
  * Shape of the strict-JSON payload returned by OpenAI for the reel-generation prompt.
  */
 public record ReelResult(
-        String hook,
+        List<String> hooks,
         String script,
         String caption,
         String thumbnail,

@@ -17,6 +17,9 @@ import lombok.Setter;
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class Article extends BaseEntity {
 
+    public static final String STATUS_PENDING = "PENDING";
+    public static final String STATUS_ANALYZED = "ANALYZED";
+
     @Column(nullable = false)
     private String title;
 
@@ -37,6 +40,9 @@ public class Article extends BaseEntity {
 
     @Column(name = "published_at")
     private Instant publishedAt;
+
+    @Column(nullable = false)
+    private String status = STATUS_PENDING;
 
     public Article(String title, String content, String summary, String source, String url,
                     String imageUrl, Instant publishedAt) {

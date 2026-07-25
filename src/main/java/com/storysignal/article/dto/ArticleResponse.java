@@ -13,6 +13,7 @@ public record ArticleResponse(
         String url,
         String imageUrl,
         Instant publishedAt,
+        String status,
         Instant createdAt) {
 
     public static ArticleResponse from(Article article) {
@@ -25,6 +26,7 @@ public record ArticleResponse(
                 article.getUrl(),
                 article.getImageUrl(),
                 article.getPublishedAt(),
+                article.getStatus(),
                 article.getCreatedAt());
     }
 }

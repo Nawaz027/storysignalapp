@@ -26,6 +26,10 @@ spring:
 server:
   port: 8080
 
+app:
+  cors:
+    allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:5173}
+
 management:
   endpoints:
     web:
@@ -44,15 +48,35 @@ springdoc:
 application:
   version: '@project.version@'
 
+ai:
+  provider: ${AI_PROVIDER:anthropic}   # anthropic | openai
+
+anthropic:
+  api-key: ${ANTHROPIC_API_KEY:}
+  max-tokens: ${ANTHROPIC_MAX_TOKENS:4096}
+  model:
+    analysis: ${ANTHROPIC_ANALYSIS_MODEL:claude-haiku-4-5-20251001}
+    generation: ${ANTHROPIC_GENERATION_MODEL:claude-sonnet-5}
+
 openai:
   api-key: ${OPENAI_API_KEY:}
   model:
     analysis: ${OPENAI_MODEL_ANALYSIS:gpt-4.1-mini}
-    generation: ${OPENAI_MODEL_GENERATION:gpt-4.1-mini}
+    generation: ${OPENAI_MODEL_GENERATION:gpt-5.5}
+
+reel:
+  disclosure:
+    enabled: ${REEL_DISCLOSURE_ENABLED:true}
+    text: ${REEL_DISCLOSURE_TEXT:Script assisted by AI.}
+
+scheduler:
+  refresh:
+    enabled: ${SCHEDULER_REFRESH_ENABLED:true}
+    interval-minutes: ${SCHEDULER_REFRESH_INTERVAL_MINUTES:30}
 
 connectors:
   rss:
-    max-age-days: ${RSS_MAX_AGE_DAYS:7}
+    max-age-hours: ${RSS_MAX_AGE_HOURS:72}
     feeds:
       - name: 9to5Google
         url: https://9to5google.com/feed/
@@ -72,3 +96,19 @@ connectors:
         url: https://openai.com/news/rss.xml
       - name: Engadget
         url: https://www.engadget.com/rss.xml
+      - name: The Hindu Technology
+        url: https://www.thehindu.com/sci-tech/technology/feeder/default.rss
+      - name: LiveMint Technology
+        url: https://www.livemint.com/rss/technology
+      - name: Smartprix
+        url: https://www.smartprix.com/bytes/feed/
+      - name: TelecomTalk
+        url: https://telecomtalk.info/feed/
+      - name: 9to5Mac
+        url: https://9to5mac.com/feed/
+      - name: Ars Technica
+        url: https://feeds.arstechnica.com/arstechnica/index
+      - name: TechRadar
+        url: https://www.techradar.com/feeds.xml
+      - name: Hacker News
+        url: https://news.ycombinator.com/rss

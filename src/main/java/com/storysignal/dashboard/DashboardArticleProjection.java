@@ -18,11 +18,9 @@ public interface DashboardArticleProjection {
 
     Instant getPublishedAt();
 
-    Integer getConsumerScore();
+    Boolean getShouldCover();
 
-    Integer getViralScore();
+    Integer getOpportunityScore();
 
-    Boolean getShouldMakeVideo();
-
-    String getHook();
+    String getBestHook();
 }
